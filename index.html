@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>選擇題猜歌遊戲（不重複 + 分數）</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      margin-top: 50px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #score, #round {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎵 猜歌遊戲（選擇題版）</h1>
+  <p id="hint">按「開始遊戲」播放一首歌</p>
+
+  <!-- 播放音樂 -->
+  <audio id="player" controls></audio>
+  <br><br>
+
+  <!-- 選項 -->
+  <div id="choices"></div>
+  <br>
+
+  <button onclick="startGame()">開始遊戲</button>
+  <button onclick="nextQuestion()">下一題</button>
+
+  <p id="result"></p>
+  <p id="score">分數: 0</p>
+  <p id="round">題數: 0 / 5</p>
+
+  <script>
+    // 題庫
+    const songs = {
+      "小幸運": "music/xiaoxingyun.mp3",
+      "稻香": "music/daoxiang.mp3",
+      "告白氣球": "music/gaobaiqiqiu.mp3",
+      "安靜": "music/anjing.mp3",
+      "青花瓷": "music/qinghuaci.mp3"
+    };
+
+    let currentAnswer = "";
+    let score = 0;
+    let round = 0;
+    const maxRound = 5;
+    let songPool = []; // 當輪剩餘可出題的歌曲
+
+    // 開始遊戲
+    function startGame() {
+      score = 0;
+      round = 0;
+      songPool = shuffle(Object.keys(songs)); // 隨機排序題庫
+      document.getElementById("score").textContent = "分數: " + score;
+      document.getElementById("round").textContent = "題數: " + round + " / " + maxRound;
+      newQuestion();
+    }
+
+    // 出新題
+    function newQuestion() {
+      if (round >= maxRound) {
+        alert("一輪結束！總分: " + score + "\n分數將重置為 0 開始新一輪");
+        startGame();
+        return;
+      }
+
+      // 從 songPool 拿一首歌
+      currentAnswer = songPool.pop();
+
+      // 播放音樂
+      const player = document.getElementById("player");
+      player.src = songs[currentAnswer];
+      player.play();
+
+      // 出題選項（隨機排列）
+      let options = shuffle(Object.keys(songs));
+      let html = "";
+      options.forEach(opt => {
+        html += `<button onclick="checkAnswer('${opt}')">${opt}</button>`;
+      });
+      document.getElementById("choices").innerHTML = html;
+
+      document.getElementById("hint").textContent = "聽音樂猜是哪首歌！";
+      document.getElementById("result").textContent = "";
+
+      round++;
+      document.getElementById("round").textContent = "題數: " + round + " / " + maxRound;
+    }
+
+    // 下一題按鈕
+    function nextQuestion() {
+      newQuestion();
+    }
+
+    // 檢查答案
+    function checkAnswer(userAnswer) {
+      if (userAnswer === currentAnswer) {
+        score++;
+        document.getElementById("result").textContent = "✅ 答對了！答案是：" + currentAnswer;
+      } else {
+        document.getElementById("result").textContent = "❌ 錯了！正確答案是：" + currentAnswer;
+      }
+      document.getElementById("score").textContent = "分數: " + score;
+    }
+
+    // 洗牌函數
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+  </script>
+</body>
+</html>
